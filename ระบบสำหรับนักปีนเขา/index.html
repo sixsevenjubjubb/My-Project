@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบช่วยชีวิตและเฝ้าระวังความปลอดภัยสำหรับนักปีนเขา</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>ระบบเฝ้าระวังความปลอดภัยสำหรับนักปีนเขา</h1>
+                <p class="subtitle">Mountaineer Safety Monitoring System</p>
+                <div class="connection-status">
+                    <span class="status-indicator active"></span>
+                    <span class="status-text">เชื่อมต่อ / Connected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Alert Banner -->
+        <div id="alertBanner" class="alert-banner hidden">
+            <div class="alert-content">
+                <span class="alert-icon">⚠️</span>
+                <span id="alertMessage" class="alert-text"></span>
+                <button class="alert-close" onclick="dismissAlert()">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            <!-- 1. Heart Rate Card -->
+            <div class="sensor-card heart-rate-card" id="heartRateCard">
+                <div class="card-header">
+                    <h2>ชีพจรหัวใจ</h2>
+                    <span class="unit">BPM</span>
+                </div>
+                
+                <div class="heart-animation-container">
+                    <div class="heart-icon" id="heartIcon">❤️</div>
+                </div>
+
+                <div class="sensor-value">
+                    <span class="value" id="heartRateValue">0</span>
+                    <span class="unit-label">BPM</span>
+                </div>
+
+                <div class="status-badge" id="heartRateStatus">ปกติ</div>
+
+                <div class="chart-container">
+                    <canvas id="heartRateChart"></canvas>
+                </div>
+
+                <div class="threshold-info">
+                    <p>ขีดเตือน: 60-100 BPM</p>
+                </div>
+            </div>
+
+            <!-- 2. Temperature Card -->
+            <div class="sensor-card temperature-card" id="temperatureCard">
+                <div class="card-header">
+                    <h2>อุณหภูมิ</h2>
+                    <span class="unit">°C</span>
+                </div>
+
+                <div class="temperature-display">
+                    <div class="temperature-value" id="temperatureValue">0</div>
+                    <div class="temperature-unit">°C</div>
+                </div>
+
+                <div class="status-badge" id="temperatureStatus">ปกติ</div>
+
+                <div class="temperature-scale">
+                    <div class="scale-bar">
+                        <div class="scale-marker" id="temperatureMarker" style="left: 50%;"></div>
+                    </div>
+                    <div class="scale-labels">
+                        <span>-10°C</span>
+                        <span>0°C</span>
+                        <span>15°C</span>
+                        <span>30°C</span>
+                    </div>
+                </div>
+
+                <div class="threshold-info">
+                    <p>ปกติ: 10°C - 25°C</p>
+                    <p>สูงเกิน: &gt;25°C | ต่ำเกิน: &lt;10°C</p>
+                </div>
+            </div>
+
+            <!-- 3. Barometric Pressure Card -->
+            <div class="sensor-card pressure-card" id="pressureCard">
+                <div class="card-header">
+                    <h2>ความดันอากาศ</h2>
+                    <span class="unit">hPa</span>
+                </div>
+
+                <div class="sensor-value">
+                    <span class="value" id="pressureValue">0</span>
+                    <span class="unit-label">hPa</span>
+                </div>
+
+                <div class="status-badge" id="pressureStatus">ปกติ</div>
+
+                <div class="chart-container">
+                    <canvas id="pressureChart"></canvas>
+                </div>
+
+                <div class="threshold-info">
+                    <p>ปกติ: 800-1050 hPa</p>
+                    <p>ต่ำ: &lt;800 hPa | สูง: &gt;1050 hPa</p>
+                </div>
+            </div>
+
+            <!-- 4. Gas/Smoke Level Card -->
+            <div class="sensor-card gas-card" id="gasCard">
+                <div class="card-header">
+                    <h2>ระดับก๊าซ/ควัน</h2>
+                    <span class="unit">ppm</span>
+                </div>
+
+                <div class="gas-level-display">
+                    <div class="gas-bar-container">
+                        <div class="gas-bar" id="gasBar"></div>
+                    </div>
+                    <div class="gas-value">
+                        <span class="value" id="gasValue">0</span>
+                        <span class="unit-label">ppm</span>
+                    </div>
+                </div>
+
+                <div class="status-badge" id="gasStatus">ปกติ</div>
+
+                <div class="chart-container">
+                    <canvas id="gasChart"></canvas>
+                </div>
+
+                <div class="threshold-info">
+                    <p>ปกติ: 0-50 ppm</p>
+                    <p>สูง: &gt;100 ppm | ต่ำ: &lt;20 ppm</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Statistics Footer -->
+        <footer class="dashboard-footer">
+            <div class="stats-container">
+                <div class="stat-item">
+                    <span class="stat-label">ทำการวัด</span>
+                    <span class="stat-value" id="measurementCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">เตือนเสี่ยง</span>
+                    <span class="stat-value alert-count" id="alertCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">เวลา</span>
+                    <span class="stat-value" id="currentTime">00:00:00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">สถานะระบบ</span>
+                    <span class="stat-value system-status" id="systemStatus">ทำงานปกติ</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
